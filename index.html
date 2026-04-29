@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <title>MatteGård</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background-color: #87CEEB;
+      margin: 0;
+      padding: 10px;
+    }
+
+    h1, h2, h3, p {
+      margin: 6px 0;
+    }
+
+    button {
+      margin: 3px;
+      padding: 8px 10px;
+      font-size: 14px;
+      cursor: pointer;
+      line-height: 1.3;
+    }
+
+    button small {
+      display: block;
+      font-size: 12px;
+      color: #333;
+      margin-top: 2px;
+    }
+
+    button.job-locked {
+      opacity: 0.6;
+      cursor: not-allowed;
+      border-color: #777;
+    }
+
+    #top-layout {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: nowrap;
+      margin: 10px 0;
+    }
+
+    #left-panel,
+    #middle-panel,
+    #right-panel {
+      background-color: rgba(255,255,255,0.25);
+      padding: 10px;
+      border-radius: 16px;
+      box-sizing: border-box;
+    }
+
+    #left-panel {
+      width: 360px;
+      min-width: 360px;
+    }
+
+    #middle-panel {
+      width: 760px;
+      min-width: 760px;
+    }
+
+    #right-panel {
+      width: 170px;
+      min-width: 170px;
+    }
+
+    #farm-ui {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 12px;
+      margin: 10px 0;
+    }
+
+    #barnButton {
+      width: 100px;
+      height: auto;
+      cursor: pointer;
+      border: 3px solid #654321;
+      border-radius: 16px;
+      background-color: white;
+      padding: 6px;
+    }
+
+    #barnButton:hover {
+      transform: scale(1.05);
+    }
+
+    #inventoryPanel {
+      display: none;
+      background-color: #fff8dc;
+      border: 3px solid #8b5a2b;
+      border-radius: 12px;
+      padding: 10px;
+      min-width: 160px;
+      text-align: left;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    #forestPanel {
+      background-color: #e6ffe6;
+      border: 3px solid #4f8a3f;
+      border-radius: 16px;
+      padding: 12px;
+      min-width: 220px;
+      margin-top: 14px;
+    }
+
+    .inventory-item {
+      display: block;
+      width: 100%;
+      margin: 6px 0;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 14px;
+      background-color: #fff;
+      border: 2px solid #8b5a2b;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .inventory-item:hover {
+      background-color: #f3e2b8;
+    }
+
+    .inventory-item:active {
+      transform: scale(0.98);
+    }
+
+    .inventory-item.selected {
+      background-color: #d9f2c7;
+      border-color: #4f8a3f;
+    }
+
+    #game {
+      display: grid;
+     grid-template-columns: repeat(10, 52px);
+     grid-template-rows: repeat(10, 52px);
+      gap: 0;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .tile {
+      width: 52px;
+      height: 52px;
+      border: 1px solid #444;
+      background-image: url("images/grass.png");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      box-sizing: border-box;
+    }
+
+    .cow {
+      background-image: url("images/cow.png");
+    }
+
+    .sheep {
+      background-image: url("images/sheep.png");
+    }
+
+    .chicken {
+      background-image: url("images/chicken.png");
+    }
+
+    .fence-piece {
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      transform-origin: center;
+    }
+
+    .fence-horizontal {
+      background-image: url("images/fence-horizontal.png");
+    }
+
+    .fence-vertical {
+      background-image: url("images/fence-vertical.png");
+    }
+
+    .fence-corner-left-down {
+      background-image: url("images/fence-corner.png");
+      transform: rotate(0deg);
+    }
+
+    .fence-corner-up-left {
+      background-image: url("images/fence-corner.png");
+      transform: rotate(90deg);
+    }
+
+    .fence-corner-up-right {
+      background-image: url("images/fence-corner.png");
+      transform: rotate(180deg);
+    }
+
+    .fence-corner-right-down {
+      background-image: url("images/fence-corner.png");
+      transform: rotate(270deg);
+    }
+
+    #forest {
+      display: grid;
+      grid-template-columns: repeat(4, 56px);
+      gap: 4px;
+      justify-content: center;
+      margin: 10px auto;
+    }
+
+    .forest-tile {
+      width: 56px;
+      height: 56px;
+      border: 1px solid #444;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+    }
+
+    .tree {
+      background-image: url("images/tree.png");
+    }
+
+    .empty {
+      background-color: #8fbc8f;
+    }
+
+    .sapling {
+      background-image: url("images/sapling.png");
+    }
+
+    #lumberjackButton {
+      width: 95px;
+      cursor: pointer;
+      border: 3px solid #4f8a3f;
+      border-radius: 16px;
+      background-color: white;
+      padding: 5px;
+      margin-top: 8px;
+    }
+
+    #lumberjackButton:hover {
+      transform: scale(1.08);
+    }
+
+    .job-buttons-wrapper {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    /* MARKED */
+
+    #shopPanelWrapper {
+      margin-top: -10px;
+      margin-left: -18px;
+    }
+    #shopPanelTitle {
+      margin-bottom: 10px;
+      color: #5c3317;
+      text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+      font-size: 32px;
+    }
+
+    #shopPanel {
+      width: 760px;
+      height: 520px;
+      margin: 0 auto;
+      position: relative;
+      background-image: url("images/market.png");
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+    }
+
+    .market-item {
+      position: absolute;
+      width: 120px;
+      height: 100px;
+      cursor: pointer;
+      border-radius: 12px;
+    }
+
+    .market-item:hover {
+      outline: 3px solid rgba(255,255,255,0.65);
+      background-color: rgba(255,255,255,0.06);
+    }
+
+    .market-icon {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      pointer-events: none;
+    }
+
+    .market-fence {
+      background-image: url("images/shop-fence.png");
+    }
+
+    .market-cow {
+      background-image: url("images/shop-cow.png");
+    }
+
+    .market-sheep {
+      background-image: url("images/shop-sheep.png");
+    }
+
+    .market-chicken {
+      background-image: url("images/shop-chicken.png");
+    }
+
+    .market-price {
+      text-align: center;
+      margin-top: 4px;
+      background: white;
+      padding: 4px 8px;
+      border-radius: 10px;
+      font-size: 14px;
+      border: 2px solid #333;
+      display: inline-block;
+      pointer-events: none;
+    }
+
+    /* PLASSERING I KORGENE */
+    .item-fence {
+      left: 132px;
+      top: 280px;
+    }
+
+    .item-cow {
+      left: 260px;
+      top: 280px;
+    }
+
+    .item-sheep {
+      left: 380px;
+      top: 270px;
+    }
+
+    .item-chicken {
+      left: 512px;
+      top: 275px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>MatteGård</h1>
+  <p>Penger: <span id="money">0</span> kr</p>
+  <button onclick="testMoney()">TEST: Få 500 kr</button>
+  <p>Valgt: <span id="selectedItemText">Ingen</span></p>
+
+  <div id="top-layout">
+
+    <div id="left-panel">
+      <h2>Jobb</h2>
+
+      <div class="job-buttons-wrapper">
+        <button data-job="chef" onclick="job('chef')">Kokk</button>
+        <button data-job="carpenter" onclick="job('carpenter')">Snekker</button>
+        <button data-job="shopkeeper" onclick="job('shopkeeper')">Butikk</button>
+        <button data-job="farmer" onclick="job('farmer')">Bonde</button>
+        <button data-job="vet" onclick="job('vet')">Veterinær</button>
+        <button data-job="driver" onclick="job('driver')">Maskinførar</button>
+        <button data-job="teacher" onclick="job('teacher')">Lærar</button>
+        <button data-job="baker" onclick="job('baker')">Bakar</button>
+      </div>
+
+      <div id="forestPanel">
+        <h3>Skog</h3>
+        <p>Tre: <span id="wood">0</span></p>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span>Saplings: <span id="saplings">0</span></span>
+          <button onclick="plantRandomSapling()">🌱</button>
+        </div>
+
+        <div id="forest"></div>
+
+        <img id="lumberjackButton" src="images/lumberjack.png" alt="Skogshoggar" onclick="hireLumberjack()">
+        <p>Skogshoggar: <span id="lumberjackStatus">Ikkje aktiv</span></p>
+      </div>
+    </div>
+
+    <div id="middle-panel">
+      <h2>Gård</h2>
+      <p>Klikk på ruter for å plassere ting</p>
+      <div id="game"></div>
+      <div style="margin-top: 10px;">
+        <button onclick="moveView(0, -1)">⬆️</button><br>
+        <button onclick="moveView(-1, 0)">⬅️</button>
+        <button onclick="expandFarm()">Utvid gård 4x4<br><small>500 kr</small></button>
+        <button onclick="moveView(1, 0)">➡️</button><br>
+        <button onclick="moveView(0, 1)">⬇️</button>
+      </div>
+
+      <div id="shopPanelWrapper">
+        <h2 id="shopPanelTitle">Marked</h2>
+
+        <div id="shopPanel">
+          <div class="market-item item-fence" onclick="buy('fence')">
+            <div class="market-icon market-fence"></div>
+            <div class="market-price">2 tre</div>
+          </div>
+
+          <div class="market-item item-cow" onclick="buy('cow')">
+            <div class="market-icon market-cow"></div>
+            <div class="market-price">200 kr</div>
+          </div>
+
+          <div class="market-item item-sheep" onclick="buy('sheep')">
+            <div class="market-icon market-sheep"></div>
+            <div class="market-price">190 kr</div>
+          </div>
+
+          <div class="market-item item-chicken" onclick="buy('chicken')">
+            <div class="market-icon market-chicken"></div>
+            <div class="market-price">150 kr</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="right-panel">
+      <div id="farm-ui">
+        <img id="barnButton" src="images/barn.png" alt="Låve" onclick="toggleInventory()">
+
+        <div id="inventoryPanel">
+          <h3>Inventar</h3>
+
+          <button class="inventory-item" onclick="selectItem('fence', this)">
+            Gjerde: <span id="inv-fence">0</span>
+          </button>
+
+          <button class="inventory-item" onclick="selectItem('cow', this)">
+            Ku: <span id="inv-cow">0</span>
+          </button>
+
+          <button class="inventory-item" onclick="selectItem('sheep', this)">
+            Sau: <span id="inv-sheep">0</span>
+          </button>
+
+          <button class="inventory-item" onclick="selectItem('chicken', this)">
+            Høne: <span id="inv-chicken">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let money = 0;
+    let selectedItem = null;
+    let wood = 0;
+    let saplings = 0;
+    let farmWidth = 10;
+    let farmHeight = 10;
+    let viewX = 0;
+    let viewY = 0;
+    const VIEW_SIZE = 10;
+
+    let farm = Array(farmWidth * farmHeight).fill("empty");
+
+    let forest = [
+      "tree", "tree", "empty", "tree",
+      "tree", "empty", "tree", "empty",
+      "tree", "tree", "empty", "tree",
+      "empty", "tree", "tree", "empty"
+    ];
+
+    let lumberjackHired = false;
+
+    const prices = {
+      fence: 5,
+      cow: 200,
+      sheep: 190,
+      chicken: 150
+    };
+
+    let inventory = {
+      fence: 0,
+      cow: 0,
+      sheep: 0,
+      chicken: 0
+    };
+
+    const names = {
+      fence: "Gjerde",
+      cow: "Ku",
+      sheep: "Sau",
+      chicken: "Høne"
+    };
+
+    const jobNames = {
+      chef: "Kokk",
+      carpenter: "Snekker",
+      shopkeeper: "Butikk",
+      farmer: "Bonde",
+      vet: "Veterinær",
+      driver: "Maskinførar",
+      teacher: "Lærar",
+      baker: "Bakar"
+    };
+
+    let totalEarned = 0;
+    let totalQuestionsAnswered = 0;
+
+    let jobProgress = {
+      chef: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      carpenter: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      shopkeeper: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      farmer: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      vet: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      driver: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      teacher: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      },
+      baker: {
+        answered: 0,
+        locked: false,
+        lockEarnedAt: 0,
+        lockAnsweredAt: 0
+      }
+    };
+
+    function testMoney() {
+     money += 500;
+     totalEarned += 500;
+     updateMoney();
+      tryUnlockJobs();
+    }
+    function updateMoney() {
+      document.getElementById("money").textContent = money;
+    }
+
+    function updateInventory() {
+      document.getElementById("inv-fence").textContent = inventory.fence;
+      document.getElementById("inv-cow").textContent = inventory.cow;
+      document.getElementById("inv-sheep").textContent = inventory.sheep;
+      document.getElementById("inv-chicken").textContent = inventory.chicken;
+    }
+
+    function updateForestResources() {
+      document.getElementById("wood").textContent = wood;
+      document.getElementById("saplings").textContent = saplings;
+    }
+
+    function toggleInventory() {
+      const panel = document.getElementById("inventoryPanel");
+
+      if (panel.style.display === "none" || panel.style.display === "") {
+        panel.style.display = "block";
+        updateInventory();
+      } else {
+        panel.style.display = "none";
+      }
+    }
+
+    function selectItem(item, element) {
+      if (inventory[item] > 0) {
+        selectedItem = item;
+        document.getElementById("selectedItemText").textContent = names[item];
+
+        document.querySelectorAll(".inventory-item").forEach(button => {
+          button.classList.remove("selected");
+        });
+
+        element.classList.add("selected");
+      } else {
+        alert("Du har ikkje denne!");
+      }
+    }
+
+    function clearSelectedInventoryButton() {
+      document.querySelectorAll(".inventory-item").forEach(button => {
+        button.classList.remove("selected");
+      });
+    }
+
+    function reward(amount = 10) {
+      money += amount;
+      totalEarned += amount;
+      updateMoney();
+      tryUnlockJobs();
+    }
+
+    function lockJob(jobType) {
+      jobProgress[jobType].locked = true;
+      jobProgress[jobType].lockEarnedAt = totalEarned;
+      jobProgress[jobType].lockAnsweredAt = totalQuestionsAnswered;
+      updateJobButtons();
+    }
+
+    function unlockJob(jobType) {
+      jobProgress[jobType].locked = false;
+      jobProgress[jobType].answered = 0;
+      jobProgress[jobType].lockEarnedAt = 0;
+      jobProgress[jobType].lockAnsweredAt = 0;
+      updateJobButtons();
+    }
+
+    function tryUnlockJobs() {
+      for (const jobType in jobProgress) {
+        if (!jobProgress[jobType].locked) {
+          continue;
+        }
+
+        const earnedSinceLock = totalEarned - jobProgress[jobType].lockEarnedAt;
+        const answeredSinceLock = totalQuestionsAnswered - jobProgress[jobType].lockAnsweredAt;
+
+        if (earnedSinceLock >= 1000 || answeredSinceLock >= 40) {
+          unlockJob(jobType);
+        }
+      }
+    }
+
+    function updateJobButtons() {
+      const jobButtons = document.querySelectorAll("button[data-job]");
+
+      jobButtons.forEach(button => {
+        const jobType = button.dataset.job;
+        const progress = jobProgress[jobType];
+        const baseName = jobNames[jobType];
+
+        if (progress.locked) {
+          button.classList.add("job-locked");
+          button.textContent = `${baseName} (låst)`;
+        } else {
+          button.classList.remove("job-locked");
+          button.textContent = `${baseName} (${progress.answered}/10)`;
+        }
+      });
+    }
+
+    function showJobLockedMessage(jobType) {
+      const earnedLeft = Math.max(0, 1000 - (totalEarned - jobProgress[jobType].lockEarnedAt));
+      const answersLeft = Math.max(0, 40 - (totalQuestionsAnswered - jobProgress[jobType].lockAnsweredAt));
+
+      alert(
+        `${jobNames[jobType]} er låst.\n` +
+        `For å opne det igjen må du enten:\n` +
+        `- tene ${earnedLeft} kr til\n` +
+        `eller\n` +
+        `- svare på ${answersLeft} andre spørsmål`
+      );
+    }
+
+    function job(type) {
+      tryUnlockJobs();
+
+      if (jobProgress[type].locked) {
+        showJobLockedMessage(type);
+        return;
+      }
+
+      let question = "";
+      let correctAnswer;
+      let pay = 10;
+
+      if (type === "chef") {
+        const variant = Math.floor(Math.random() * 3);
+
+        if (variant === 0) {
+          const dl = Math.floor(Math.random() * 9) + 1;
+          question = `Kokk: Kor mange liter er ${dl * 10} dl?`;
+          correctAnswer = dl;
+          pay = 10;
+        } else if (variant === 1) {
+          const liter = Math.floor(Math.random() * 9) + 1;
+          question = `Kokk: Kor mange dl er ${liter} liter?`;
+          correctAnswer = liter * 10;
+          pay = 10;
+        } else {
+          const grams = (Math.floor(Math.random() * 9) + 1) * 100;
+          question = `Kokk: Kor mange kilo er ${grams} gram?`;
+          correctAnswer = grams / 1000;
+          pay = 11;
+        }
+      }
+
+      else if (type === "carpenter") {
+        const variant = Math.floor(Math.random() * 3);
+
+        if (variant === 0) {
+          const angle = Math.floor(Math.random() * 90) + 1;
+          question = `Snekker: Ein vinkel er ${angle}°. Kva er supplementvinkelen?`;
+          correctAnswer = 180 - angle;
+          pay = 12;
+        } else if (variant === 1) {
+          const side1 = Math.floor(Math.random() * 10) + 2;
+          const side2 = Math.floor(Math.random() * 10) + 2;
+          question = `Snekker: Kva er omkrinsen av eit rektangel med sider ${side1} og ${side2}?`;
+          correctAnswer = (side1 * 2) + (side2 * 2);
+          pay = 13;
+        } else {
+          const width = Math.floor(Math.random() * 8) + 2;
+          const height = Math.floor(Math.random() * 8) + 2;
+          question = `Snekker: Kva er arealet av eit rektangel som er ${width} × ${height}?`;
+          correctAnswer = width * height;
+          pay = 13;
+        }
+      }
+
+      else if (type === "shopkeeper") {
+        const variant = Math.floor(Math.random() * 3);
+
+        if (variant === 0) {
+          const earned = Math.floor(Math.random() * 50) + 20;
+          const spent = Math.floor(Math.random() * 20) + 5;
+          question = `Butikk: Du tener ${earned} kr og bruker ${spent} kr. Kor mykje har du igjen?`;
+          correctAnswer = earned - spent;
+          pay = 11;
+        } else if (variant === 1) {
+          const price = Math.floor(Math.random() * 20) + 5;
+          const amount = Math.floor(Math.random() * 5) + 2;
+          question = `Butikk: Kva kostar ${amount} varer når kvar vare kostar ${price} kr?`;
+          correctAnswer = price * amount;
+          pay = 12;
+        } else {
+          const total = Math.floor(Math.random() * 100) + 50;
+          const paid = total + (Math.floor(Math.random() * 5) + 1) * 10;
+          question = `Butikk: Ein kunde kjøper varer for ${total} kr og betaler ${paid} kr. Kor mykje vekslepengar skal kunden ha?`;
+          correctAnswer = paid - total;
+          pay = 12;
+        }
+      }
+
+      else if (type === "farmer") {
+        const variant = Math.floor(Math.random() * 3);
+
+        if (variant === 0) {
+          const a = Math.floor(Math.random() * 8) + 2;
+          const b = Math.floor(Math.random() * 5) + 2;
+          question = `Bonde: Kva er ${a} × ${b}?`;
+          correctAnswer = a * b;
+          pay = 13;
+        } else if (variant === 1) {
+          const animals = Math.floor(Math.random() * 8) + 3;
+          const legs = animals * 4;
+          question = `Bonde: Kvar ku har 4 bein. Kor mange bein har ${animals} kyr?`;
+          correctAnswer = legs;
+          pay = 13;
+        } else {
+          const rows = Math.floor(Math.random() * 5) + 2;
+          const eachRow = Math.floor(Math.random() * 6) + 2;
+          question = `Bonde: Du plantar ${rows} rader med ${eachRow} plantar i kvar rad. Kor mange plantar blir det totalt?`;
+          correctAnswer = rows * eachRow;
+          pay = 14;
+        }
+      }
+
+      else if (type === "vet") {
+        const variant = Math.floor(Math.random() * 3);
+
+        if (variant === 0) {
+          const totalAnimals = (Math.floor(Math.random() * 5) + 2) * 2;
+          question = `Veterinær: ${totalAnimals} dyr skal delast i 2 like grupper. Kor mange dyr blir det i kvar gruppe?`;
+          correctAnswer = totalAnimals / 2;
+          pay = 14;
+        } else if (variant === 1) {
+          const medicine = (Math.floor(Math.random() * 5) + 2) * 5;
+          const animals = Math.floor(Math.random() * 4) + 2;
+          question = `Veterinær: Du har ${medicine} ml medisin til ${animals} dyr. Kor mange ml får kvart dyr dersom alle får like mykje?`;
+          correctAnswer = medicine / animals;
+          pay = 15;
+        } else {
+          const chickens = Math.floor(Math.random() * 8) + 2;
+          const cows = Math.floor(Math.random() * 5) + 1;
+          question = `Veterinær: Du har ${chickens} høner og ${cows} kyr. Kor mange dyr har du til saman?`;
+          correctAnswer = chickens + cows;
+          pay = 13;
+        }
+      }
+
+      else if (type === "driver") {
+        const variant = Math.floor(Math.random() * 3);
+
+        if (variant === 0) {
+          const width = Math.floor(Math.random() * 8) + 2;
+          const height = Math.floor(Math.random() * 8) + 2;
+          question = `Maskinførar: Kva er arealet av eit jorde som er ${width} meter langt og ${height} meter breitt?`;
+          correctAnswer = width * height;
+          pay = 15;
+        } else if (variant === 1) {
+          const distance = Math.floor(Math.random() * 50) + 10;
+          const trips = Math.floor(Math.random() * 4) + 2;
+          question = `Maskinførar: Du køyrer ${distance} km per tur og køyrer ${trips} turar. Kor mange km køyrer du totalt?`;
+          correctAnswer = distance * trips;
+          pay = 15;
+        } else {
+          const liters = Math.floor(Math.random() * 8) + 2;
+          const days = Math.floor(Math.random() * 5) + 2;
+          question = `Maskinførar: Ei maskin brukar ${liters} liter diesel per dag i ${days} dagar. Kor mange liter blir det totalt?`;
+          correctAnswer = liters * days;
+          pay = 16;
+        }
+      }
+
+      else if (type === "teacher") {
+        const variant = Math.floor(Math.random() * 5);
+
+        if (variant === 0) {
+          const a = Math.floor(Math.random() * 100) + 1;
+          const b = Math.floor(Math.random() * 100) + 1;
+          question = `Lærar: Kva er ${a} + ${b}?`;
+          correctAnswer = a + b;
+          pay = 10;
+        } else if (variant === 1) {
+          const a = Math.floor(Math.random() * 100) + 20;
+          const b = Math.floor(Math.random() * 20) + 1;
+          question = `Lærar: Kva er ${a} - ${b}?`;
+          correctAnswer = a - b;
+          pay = 10;
+        } else if (variant === 2) {
+          const a = Math.floor(Math.random() * 10) + 2;
+          const b = Math.floor(Math.random() * 10) + 2;
+          question = `Lærar: Kva er ${a} × ${b}?`;
+          correctAnswer = a * b;
+          pay = 11;
+        } else if (variant === 3) {
+          const b = Math.floor(Math.random() * 10) + 2;
+          const correct = Math.floor(Math.random() * 10) + 2;
+          const a = b * correct;
+          question = `Lærar: Kva er ${a} ÷ ${b}?`;
+          correctAnswer = correct;
+          pay = 12;
+        } else {
+          const a = Math.floor(Math.random() * 50) + 10;
+          const b = Math.floor(Math.random() * 50) + 10;
+          const c = Math.floor(Math.random() * 20) + 1;
+          question = `Lærar: Kva er ${a} + ${b} - ${c}?`;
+          correctAnswer = a + b - c;
+          pay = 12;
+        }
+      }
+
+      else if (type === "baker") {
+        const variant = Math.floor(Math.random() * 4);
+
+        if (variant === 0) {
+          const pieces = Math.floor(Math.random() * 6) + 2;
+          question = `Bakar: Ei kake er delt i ${pieces} like delar. Kva er brøken for éin del?`;
+          correctAnswer = `1/${pieces}`;
+          pay = 16;
+        } else if (variant === 1) {
+          const pieces = Math.floor(Math.random() * 6) + 2;
+          const taken = Math.floor(Math.random() * (pieces - 1)) + 1;
+          question = `Bakar: Ei kake er delt i ${pieces} like delar. Du et ${taken} delar. Kva for brøk av kaka har du ete?`;
+          correctAnswer = `${taken}/${pieces}`;
+          pay = 16;
+        } else if (variant === 2) {
+          const trays = Math.floor(Math.random() * 5) + 2;
+          const eachTray = Math.floor(Math.random() * 8) + 2;
+          question = `Bakar: Du lagar ${trays} brett med ${eachTray} bollar på kvart brett. Kor mange bollar blir det totalt?`;
+          correctAnswer = trays * eachTray;
+          pay = 15;
+        } else {
+          const total = (Math.floor(Math.random() * 4) + 2) * 2;
+          question = `Bakar: Du har ${total} muffins og legg dei i 2 like posar. Kor mange muffins blir det i kvar pose?`;
+          correctAnswer = total / 2;
+          pay = 15;
+        }
+      }
+
+      const answer = prompt(question);
+
+      if (answer === null) {
+        return;
+      }
+
+      totalQuestionsAnswered += 1;
+      jobProgress[type].answered += 1;
+
+      if (String(answer).trim().toLowerCase() == String(correctAnswer).trim().toLowerCase()) {
+        reward(pay);
+        alert(`Rett svar! Du tente ${pay} kr.`);
+      } else {
+        alert(`Feil svar! Rett svar var ${correctAnswer}.`);
+      }
+
+      if (jobProgress[type].answered >= 10 && !jobProgress[type].locked) {
+        lockJob(type);
+        alert(`${jobNames[type]} er no låst. Du må tene 1000 kr til eller svare på 40 andre spørsmål for å opne det igjen.`);
+      }
+
+      tryUnlockJobs();
+      updateJobButtons();
+    }
+
+    function buy(item) {
+      if (item === "fence") {
+        if (wood >= 2) {
+          wood -= 2;
+          inventory.fence += 1;
+          selectedItem = "fence";
+          document.getElementById("selectedItemText").textContent = names.fence;
+          updateInventory();
+          updateForestResources();
+        } else {
+          alert("Du treng 2 tre for å lage eit gjerde!");
+        }
+        return;
+      }
+
+      if (money >= prices[item]) {
+        money -= prices[item];
+        inventory[item] += 1;
+        selectedItem = item;
+        document.getElementById("selectedItemText").textContent = names[item];
+        updateMoney();
+        updateInventory();
+      } else {
+        alert("Ikkje nok pengar!");
+      }
+    }
+
+    function plantRandomSapling() {
+      if (saplings <= 0) {
+        alert("Du har ingen saplings!");
+        return;
+      }
+
+      const emptyIndexes = forest
+        .map((tile, index) => tile === "empty" ? index : -1)
+        .filter(index => index !== -1);
+
+      if (emptyIndexes.length === 0) {
+        alert("Ingen ledige plassar!");
+        return;
+      }
+
+      const randomIndex = emptyIndexes[Math.floor(Math.random() * emptyIndexes.length)];
+
+      saplings -= 1;
+      forest[randomIndex] = "sapling";
+
+      updateForestResources();
+      renderForest();
+
+      setTimeout(() => {
+        if (forest[randomIndex] === "sapling") {
+          forest[randomIndex] = "tree";
+          renderForest();
+        }
+      }, 10000);
+    }
+
+    function renderForest() {
+      const forestDiv = document.getElementById("forest");
+      forestDiv.innerHTML = "";
+
+      forest.forEach((tile, index) => {
+        const forestTile = document.createElement("div");
+        forestTile.classList.add("forest-tile", tile);
+
+        forestTile.onclick = () => {
+          handleForestClick(index);
+        };
+
+        forestDiv.appendChild(forestTile);
+      });
+    }
+
+    function handleForestClick(index) {
+      if (forest[index] === "tree") {
+        chopTree(index);
+      }
+    }
+
+    function getWeightedSaplings() {
+      const rand = Math.random();
+
+      if (rand < 0.1) {
+        return 0;
+      } else if (rand < 0.3) {
+        return 1;
+      } else if (rand < 0.7) {
+        return 2;
+      } else {
+        return 3;
+      }
+    }
+
+    function chopTree(index) {
+      if (forest[index] !== "tree") return;
+
+      wood += Math.floor(Math.random() * 3) + 1;
+      saplings += getWeightedSaplings();
+
+      forest[index] = "empty";
+      updateForestResources();
+      renderForest();
+    }
+
+    function hireLumberjack() {
+      if (lumberjackHired) {
+        alert("Skogshoggaren jobbar allereie!");
+        return;
+      }
+
+      let answer = prompt("Skogshoggaren krev ei oppgåve først: Kor mykje er 3 kg i gram?");
+      if (answer == 3000) {
+        lumberjackHired = true;
+        document.getElementById("lumberjackStatus").textContent = "Aktiv";
+        document.getElementById("lumberjackButton").src = "images/lumberjack-working.png";
+        alert("Du har leigd skogshoggaren!");
+      } else {
+        alert("Feil svar. Skogshoggaren vil ikkje jobbe for deg.");
+      }
+    }
+
+    function isFence(index) {
+      return index >= 0 && index < farm.length && farm[index] === "fence";
+    }
+
+    function getNeighborIndexes(index) {
+      const row = Math.floor(index / GRID_SIZE);
+      const col = index % GRID_SIZE;
+
+      return {
+        up: row > 0 ? index - GRID_SIZE : -1,
+        down: row < GRID_SIZE - 1 ? index + GRID_SIZE : -1,
+        left: col > 0 ? index - 1 : -1,
+        right: col < GRID_SIZE - 1 ? index + 1 : -1
+      };
+    }
+
+    function updateFenceTile(index) {
+      const tiles = document.querySelectorAll("#game .tile");
+      const tile = tiles[index];
+      if (!tile || farm[index] !== "fence") return;
+
+      const { up, down, left, right } = getNeighborIndexes(index);
+
+      const hasUp = isFence(up);
+      const hasDown = isFence(down);
+      const hasLeft = isFence(left);
+      const hasRight = isFence(right);
+
+      tile.className = "tile fence-piece";
+
+      if (hasLeft && hasDown && !hasUp && !hasRight) {
+        tile.classList.add("fence-corner-left-down");
+      }
+      else if (hasUp && hasLeft && !hasRight && !hasDown) {
+        tile.classList.add("fence-corner-up-left");
+      }
+      else if (hasUp && hasRight && !hasLeft && !hasDown) {
+        tile.classList.add("fence-corner-up-right");
+      }
+      else if (hasRight && hasDown && !hasLeft && !hasUp) {
+        tile.classList.add("fence-corner-right-down");
+      }
+      else if ((hasLeft || hasRight) && !(hasUp || hasDown)) {
+        tile.classList.add("fence-horizontal");
+      }
+      else if ((hasUp || hasDown) && !(hasLeft || hasRight)) {
+        tile.classList.add("fence-vertical");
+      }
+      else {
+        tile.classList.add("fence-horizontal");
+      }
+    }
+
+    function updateNearbyFences(index) {
+      updateFenceTile(index);
+
+      const { up, down, left, right } = getNeighborIndexes(index);
+      const neighbors = [up, down, left, right];
+
+      neighbors.forEach(n => {
+        if (isFence(n)) {
+          updateFenceTile(n);
+        }
+      });
+    }
+
+    function animalIncome() {
+      let cowCount = 0;
+      let sheepCount = 0;
+      let chickenCount = 0;
+
+      for (let i = 0; i < farm.length; i++) {
+        if (farm[i] === "cow") cowCount++;
+        if (farm[i] === "sheep") sheepCount++;
+        if (farm[i] === "chicken") chickenCount++;
+      }
+
+      const earnedMoney = (cowCount * 5) + (sheepCount * 3) + (chickenCount * 2);
+
+      if (earnedMoney > 0) {
+        money += earnedMoney;
+        totalEarned += earnedMoney;
+        updateMoney();
+        tryUnlockJobs();
+      }
+    }
+
+    setInterval(() => {
+      if (!lumberjackHired) return;
+
+      const treeIndex = forest.findIndex(tile => tile === "tree");
+
+      if (treeIndex !== -1) {
+        wood += 1;
+        saplings += getWeightedSaplings();
+        forest[treeIndex] = "empty";
+      }
+
+      if (saplings > 0) {
+        const emptyIndexes = forest
+          .map((tile, index) => tile === "empty" ? index : -1)
+          .filter(index => index !== -1);
+
+        if (emptyIndexes.length > 0) {
+          const randomIndex = emptyIndexes[Math.floor(Math.random() * emptyIndexes.length)];
+
+          forest[randomIndex] = "sapling";
+          saplings -= 1;
+
+          setTimeout(() => {
+            if (forest[randomIndex] === "sapling") {
+              forest[randomIndex] = "tree";
+              renderForest();
+            }
+          }, 10000);
+        }
+      }
+
+      updateForestResources();
+      renderForest();
+    }, 5000);
+
+    const game = document.getElementById("game");
+
+function getFarmIndex(x, y) {
+  return y * farmWidth + x;
+}
+function isFenceAt(x, y) {
+  if (x < 0 || y < 0 || x >= farmWidth || y >= farmHeight) {
+    return false;
+  }
+
+  return farm[getFarmIndex(x, y)] === "fence";
+}
+
+function addFenceClass(tile, x, y) {
+  const hasUp = isFenceAt(x, y - 1);
+  const hasDown = isFenceAt(x, y + 1);
+  const hasLeft = isFenceAt(x - 1, y);
+  const hasRight = isFenceAt(x + 1, y);
+
+  tile.classList.add("fence-piece");
+
+  if (hasLeft && hasDown && !hasUp && !hasRight) {
+    tile.classList.add("fence-corner-left-down");
+  }
+  else if (hasUp && hasLeft && !hasRight && !hasDown) {
+    tile.classList.add("fence-corner-up-left");
+  }
+  else if (hasUp && hasRight && !hasLeft && !hasDown) {
+    tile.classList.add("fence-corner-up-right");
+  }
+  else if (hasRight && hasDown && !hasLeft && !hasUp) {
+    tile.classList.add("fence-corner-right-down");
+  }
+  else if ((hasLeft || hasRight) && !(hasUp || hasDown)) {
+    tile.classList.add("fence-horizontal");
+  }
+  else if ((hasUp || hasDown) && !(hasLeft || hasRight)) {
+    tile.classList.add("fence-vertical");
+  }
+  else {
+    tile.classList.add("fence-horizontal");
+  }
+}
+
+function countFenceNeighbors(x, y) {
+  let count = 0;
+
+  if (isFenceAt(x, y - 1)) count++;
+  if (isFenceAt(x, y + 1)) count++;
+  if (isFenceAt(x - 1, y)) count++;
+  if (isFenceAt(x + 1, y)) count++;
+
+  return count;
+}
+
+function wouldBreakClosedFence(x, y) {
+  const neighbors = [
+    { x: x, y: y - 1 },
+    { x: x, y: y + 1 },
+    { x: x - 1, y: y },
+    { x: x + 1, y: y }
+  ];
+
+  for (const n of neighbors) {
+    if (isFenceAt(n.x, n.y)) {
+      if (countFenceNeighbors(n.x, n.y) >= 2) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
+function renderFarm() {
+  game.innerHTML = "";
+  game.style.gridTemplateColumns = `repeat(${VIEW_SIZE}, 52px)`;
+  game.style.gridTemplateRows = `repeat(${VIEW_SIZE}, 52px)`; 
+  for (let y = viewY; y < viewY + VIEW_SIZE; y++) {
+    for (let x = viewX; x < viewX + VIEW_SIZE; x++) {
+      const tile = document.createElement("div");
+      tile.classList.add("tile");
+
+      if (x >= farmWidth || y >= farmHeight) {
+        tile.style.backgroundColor = "#5f8f5f";
+        game.appendChild(tile);
+        continue;
+      }
+
+      const index = getFarmIndex(x, y);
+      const item = farm[index];
+
+      if (item === "fence") {
+       addFenceClass(tile, x, y);
+      } else if (item !== "empty") {
+       tile.classList.add(item);
+      }
+
+      tile.onclick = () => {
+        if (farm[index] === "fence") {
+          farm[index] = "empty";
+          wood += 1;
+          updateForestResources();
+          renderFarm();
+          return;
+        }
+
+     if (!selectedItem) return;
+
+      if (inventory[selectedItem] > 0) {
+
+     if (selectedItem === "fence" && wouldBreakClosedFence(x, y)) {
+     alert("Dette gjerdet kan ikkje koblast på eit ferdig gjerde!");
+     return;
+     }
+
+    farm[index] = selectedItem;
+    inventory[selectedItem] -= 1;
+    updateInventory();
+
+          if (inventory[selectedItem] === 0) {
+            selectedItem = null;
+            document.getElementById("selectedItemText").textContent = "Ingen";
+            clearSelectedInventoryButton();
+          }
+
+          renderFarm();
+        } else {
+          alert("Du har ikkje fleire av denne!");
+        }
+      };
+
+      game.appendChild(tile);
+    }
+  }
+}
+
+function moveView(dx, dy) {
+  viewX += dx;
+  viewY += dy;
+
+  if (viewX < 0) viewX = 0;
+  if (viewY < 0) viewY = 0;
+
+  if (viewX > farmWidth - VIEW_SIZE) {
+    viewX = Math.max(0, farmWidth - VIEW_SIZE);
+  }
+
+  if (viewY > farmHeight - VIEW_SIZE) {
+    viewY = Math.max(0, farmHeight - VIEW_SIZE);
+  }
+
+  renderFarm();
+}
+
+function expandFarm() {
+  if (money < 500) {
+    alert("Du treng 500 kr for å utvide gården!");
+    return;
+  }
+
+  money -= 500;
+  updateMoney();
+
+  const oldWidth = farmWidth;
+  const oldHeight = farmHeight;
+  const oldFarm = farm;
+
+  farmWidth += 4;
+  farmHeight += 4;
+
+  farm = Array(farmWidth * farmHeight).fill("empty");
+
+  for (let y = 0; y < oldHeight; y++) {
+    for (let x = 0; x < oldWidth; x++) {
+      farm[getFarmIndex(x, y)] = oldFarm[y * oldWidth + x];
+    }
+  }
+
+  viewX = Math.max(0, farmWidth - VIEW_SIZE);
+  viewY = Math.max(0, farmHeight - VIEW_SIZE);
+
+  renderFarm();
+}
+
+
+
+    updateMoney();
+    updateInventory();
+    updateForestResources();
+    renderForest();
+    renderFarm();
+    updateJobButtons();
+
+    setInterval(() => {
+      animalIncome();
+    }, 3000);
+  </script>
+
+</body>
+</html>
